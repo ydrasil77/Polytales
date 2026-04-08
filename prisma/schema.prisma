@@ -1,0 +1,55 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Game {
+  id          String   @id @default(uuid())
+  title       String
+  language    String   @default("en")
+  version     String   @default("adult")
+  imagePath   String?  // Optional custom story picture
+  originalText String  // The full book content or idea text
+  snippet     String?  // Short summary
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  characters Character[]
+  saves      Save[]
+}
+
+model Character {
+  id          String   @id @default(uuid())
+  gameId      String
+  name        String
+  description String
+  stats       String   // JSON string of stats (Strength, Dexterity, etc.)
+  
+  game      Game     @relation(fields: [gameId], references: [id])
+}
+
+model Save {
+  id          String   @id @default(uuid())
+  gameId      String
+  title       String
+  lastNodeText String? // Short summary context for the "where you left off"
+  turnCount   Int      @default(0)
+  currentNode String   // JSON or text representing the current story node
+  history     String   // JSON array of past nodes/choices
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  game      Game     @relation(fields: [gameId], references: [id])
+}
+
+model SoundEffect {
+  id        String   @id @default(uuid())
+  tag       String   @unique // e.g. "rain", "footsteps"
+  filePath  String   // Path in the public folder or absolute path
+  createdAt DateTime @default(now())
+}

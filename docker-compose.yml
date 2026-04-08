@@ -1,0 +1,16 @@
+services:
+  polytales:
+    build: .
+    container_name: polytales-app
+    restart: always
+    ports:
+      - "3002:3000"
+    environment:
+      - NODE_ENV=production
+      - DATABASE_URL=file:///app/prisma/dev.db
+    volumes:
+      # Persistent SQLite DB — mount whole directory so Docker doesn't create dev.db as a folder
+      - ./prisma:/app/prisma
+      # Persistent asset uploads
+      - ./public/uploads:/app/public/uploads
+      - ./public/sounds:/app/public/sounds
