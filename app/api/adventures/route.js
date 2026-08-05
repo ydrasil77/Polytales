@@ -42,3 +42,45 @@ export async function POST(req) {
     return NextResponse.json({ error: 'Failed to create adventure' }, { status: 500 });
   }
 }
+
+export async function PATCH(req) {
+  try {
+    const { id, soundTags } = await req.json();
+    if (!id) {
+      return NextResponse.json({ error: 'Missing adventure id' }, { status: 400 });
+    }
+
+    const adventure = await prisma.game.update({
+      where: { id },
+      data: {
+        soundTags: JSON.stringify(soundTags || [])
+      }
+    });
+
+    return NextResponse.json({ adventure });
+  } catch (error) {
+    console.error('Update adventure error:', error);
+    return NextResponse.json({ error: 'Failed to update adventure' }, { status: 500 });
+  }
+}
+
+export async function DELETE(req) {
+  try {
+    const { searchParams } = new URL(req.url);
+    const id = searchParams.get('id');
+    if (!id) {
+      return NextResponse.json({ error: 'Missing adventure id' }, { status: 400 });
+    }
+
+    // Delete all saves first (no cascade in SQLite)
+    await prisma.save.deleteMany({ where: { gameId: id } });
+    await prisma.character.deleteMany({ where: { gameId: id } });
+    await prisma.game.delete({ where: { id } });
+
+    return NextResponse.json({ success: true });
+  } catch (error) {
+    console.error('Delete adventure error:', error);
+    return NextResponse.json({ error: 'Failed to delete adventure' }, { status: 500 });
+  }
+}
+

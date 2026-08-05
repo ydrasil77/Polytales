@@ -16,6 +16,7 @@ model Game {
   imagePath   String?  // Optional custom story picture
   originalText String  // The full book content or idea text
   snippet     String?  // Short summary
+  soundTags   String?  // JSON array of accumulated sound tags for the whole story
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
   

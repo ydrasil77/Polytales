@@ -8,9 +8,21 @@ services:
     environment:
       - NODE_ENV=production
       - DATABASE_URL=file:///app/prisma/dev.db
+      - KOKORO_HOST=http://kokoro-tts:8880
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     volumes:
       # Persistent SQLite DB — mount whole directory so Docker doesn't create dev.db as a folder
       - ./prisma:/app/prisma
       # Persistent asset uploads
       - ./public/uploads:/app/public/uploads
       - ./public/sounds:/app/public/sounds
+    depends_on:
+      - kokoro-tts
+
+  kokoro-tts:
+    image: ghcr.io/remsky/kokoro-fastapi-cpu:v0.2.2
+    container_name: polytales-tts
+    restart: always
+    ports:
+      - "8880:8880"

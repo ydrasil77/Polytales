@@ -29,8 +29,10 @@ export default function AetherTreasury() {
     setLoading(false);
   };
 
+  const availableSoundTags = sounds.map(s => s.tag);
+
   const filteredAdventures = adventures.filter(a => {
-    if (activeTab === 'books') return a.originalText.length > 500; // Simplified heuristic for "Book"
+    if (activeTab === 'books') return a.originalText.length > 500;
     if (activeTab === 'ideas') return a.originalText.length <= 500;
     return false;
   });
@@ -75,22 +77,58 @@ export default function AetherTreasury() {
         
         {(activeTab === 'books' || activeTab === 'ideas') && (
           <div className="library-grid">
-            {filteredAdventures.map(adv => (
-              <div key={adv.id} className="glass-panel adventure-card">
-                <div className="adventure-img-container">
-                  <img src={adv.imagePath || 'https://via.placeholder.com/400x200?text=No+Cover'} className="adventure-img" alt={adv.title} />
-                </div>
-                <div className="adventure-body">
-                  <h3 className="text-gradient mb-1">{adv.title}</h3>
-                  <p className="panel-header-subtitle mb-1">{adv.snippet || 'A mysterious journey awaits...'}</p>
-                  <div className="flex-row-gap">
-                    <Link href={`/play?gameId=${adv.id}`} className="w-full">
-                      <button className="btn w-full">Play</button>
-                    </Link>
+            {filteredAdventures.map(adv => {
+              const tags = adv.soundTags ? JSON.parse(adv.soundTags) : [];
+              const hasTags = tags.length > 0;
+              const missingTags = tags.filter(t => !availableSoundTags.includes(t));
+              return (
+                <div key={adv.id} className="glass-panel adventure-card">
+                  <div className="adventure-img-container">
+                    <img src={adv.imagePath || 'https://via.placeholder.com/400x200?text=No+Cover'} className="adventure-img" alt={adv.title} />
+                  </div>
+                  <div className="adventure-body">
+                    <h3 className="text-gradient mb-1">{adv.title}</h3>
+                    <p className="panel-header-subtitle mb-1">{adv.snippet || 'A mysterious journey awaits...'}</p>
+
+                    {hasTags && (
+                      <div style={{ marginBottom: '0.75rem' }}>
+                        <p style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginBottom: '0.35rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                          Story Sound Tags
+                        </p>
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.3rem' }}>
+                          {tags.map(tag => (
+                            <span
+                              key={tag}
+                              title={availableSoundTags.includes(tag) ? 'Sound available' : 'No sound uploaded yet'}
+                              style={{
+                                display: 'inline-flex', alignItems: 'center', gap: '0.2rem',
+                                fontSize: '0.7rem', padding: '0.18rem 0.45rem', borderRadius: '999px',
+                                background: availableSoundTags.includes(tag) ? 'rgba(var(--accent-rgb),0.2)' : 'rgba(255,165,0,0.12)',
+                                color: availableSoundTags.includes(tag) ? 'var(--accent)' : '#ffab40',
+                                border: `1px solid ${availableSoundTags.includes(tag) ? 'rgba(var(--accent-rgb),0.35)' : 'rgba(255,165,0,0.3)'}`,
+                              }}
+                            >
+                              {availableSoundTags.includes(tag) ? '🔊' : '○'} {tag}
+                            </span>
+                          ))}
+                        </div>
+                        {missingTags.length > 0 && (
+                          <p style={{ fontSize: '0.7rem', color: '#ffab40', marginTop: '0.4rem' }}>
+                            {missingTags.length} tag{missingTags.length > 1 ? 's' : ''} missing sounds — upload in Settings
+                          </p>
+                        )}
+                      </div>
+                    )}
+
+                    <div className="flex-row-gap">
+                      <Link href={`/play?gameId=${adv.id}`} className="w-full">
+                        <button className="btn w-full">Play</button>
+                      </Link>
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
 
